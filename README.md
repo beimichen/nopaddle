@@ -78,8 +78,6 @@ pip install "nopaddle[onnx]"
 ```
 
 > `[onnx]` is the platform-agnostic local backend; it runs on any OS/CPU (Linux, macOS, Windows), no GPU required.
->
-> Before the first PyPI release, install from source instead: `pip install "nopaddle[onnx] @ git+https://github.com/beimichen/nopaddle"`.
 
 Parse a PDF from the command line:
 
