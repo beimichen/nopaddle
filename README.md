@@ -10,7 +10,7 @@ PaddleOCR-VL is a genuinely excellent document model that happens to come welded
 [![PyPI](https://img.shields.io/pypi/v/nopaddle?color=blue)](https://pypi.org/project/nopaddle/)
 ![Status: alpha](https://img.shields.io/badge/status-alpha-orange.svg)
 ![Python: 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)
-[![Open in Spaces](https://huggingface.co/datasets/huggingface/badges/resolve/main/open-in-hf-spaces-sm.svg)](https://huggingface.co/spaces/beimichen/nopaddle)
+[![Open in Spaces](https://huggingface.co/datasets/huggingface/badges/resolve/main/open-in-hf-spaces-sm.svg)](https://huggingface.co/spaces/Bei0001/nopaddle)
 
 ---
 
