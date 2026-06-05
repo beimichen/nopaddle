@@ -32,12 +32,14 @@ jobs:
           python-version: ${{ matrix.python-version }}
           cache: pip
 
-      # Core deps + ONNX VLM backend + dev tooling (ruff, pytest, mypy).
-      # NOT [mlx]: there is no Apple Silicon runner here.
+      # Core deps + ONNX VLM backend + hosted-API backend + dev tooling
+      # (ruff, pytest, mypy), so the full offline suite runs. The api tests are
+      # offline (the client is mocked) but need the `openai` package for its
+      # exception types. NOT [mlx]: there is no Apple Silicon runner here.
       - name: Install
         run: |
           python -m pip install --upgrade pip
-          pip install -e ".[onnx,dev]"
+          pip install -e ".[onnx,api,dev]"
 
       - name: Lint (ruff)
         run: ruff check .

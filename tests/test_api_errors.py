@@ -5,7 +5,6 @@ are genuinely exercised) and a mocked client; no network.
 """
 
 import httpx
-import openai
 import pytest
 from PIL import Image
 
@@ -16,6 +15,11 @@ from nopaddle.backends.errors import (
     FatalBackendError,
     TransientBackendError,
 )
+
+# These tests build real ``openai`` SDK exceptions to exercise classify(); the
+# package ships only with the optional [api] extra. Skip the whole module
+# cleanly when it's absent instead of erroring during collection.
+openai = pytest.importorskip("openai")
 
 
 # ── builders for real openai exceptions ──

@@ -1,7 +1,10 @@
-"""ApiVlmBackend tests — fully offline (the OpenAI client is mocked; no network).
+"""ApiVlmBackend tests: offline (the OpenAI client is mocked; no network).
 
-A fake client is injected as ``backend._client`` before ``generate()``, so
-``load()`` short-circuits and never imports/needs the ``openai`` package.
+A fake client is injected as ``backend._client``, so ``load()`` never opens a
+real connection. Most tests (registry, key resolution, prompt translation) need
+no third-party package; the few that drive the ``generate()`` request path go
+through ``_call()``, which imports ``openai`` for its exception types, so they
+``pytest.importorskip("openai")`` and skip without the optional [api] extra.
 """
 
 import pytest
@@ -125,6 +128,7 @@ def test_custom_endpoint(monkeypatch):
 
 # ── generate() request shape + parsing ──
 def test_generate_gemini_request_and_parse(monkeypatch):
+    pytest.importorskip("openai")  # generate() -> _call() needs openai exception types
     monkeypatch.setenv("GEMINI_API_KEY", "k")
     b = ApiVlmBackend(model="gemini-2.5-flash-lite")
     sink: dict = {}
@@ -152,6 +156,7 @@ def test_generate_gemini_request_and_parse(monkeypatch):
 
 
 def test_table_prompt_translated_to_markdown_instruction(monkeypatch):
+    pytest.importorskip("openai")  # generate() -> _call() needs openai exception types
     monkeypatch.setenv("GEMINI_API_KEY", "k")
     b = ApiVlmBackend(model="gemini-2.5-flash-lite")
     sink: dict = {}
@@ -170,6 +175,7 @@ def test_strip_code_fences():
 
 
 def test_generate_openai_detail_and_no_reasoning(monkeypatch):
+    pytest.importorskip("openai")  # generate() -> _call() needs openai exception types
     monkeypatch.setenv("OPENAI_API_KEY", "k")
     b = ApiVlmBackend(model="gpt-4o-mini")
     sink: dict = {}
