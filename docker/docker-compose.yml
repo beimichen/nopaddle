@@ -1,0 +1,38 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# nopaddle — self-hosted document parser (FastAPI).
+#
+# Brings up the all-machine ONNX service on http://localhost:8000.
+#   docker compose up --build      # build + run
+#   docker compose down            # stop
+#
+# Models download on first request and persist in the named `models` volume, so
+# subsequent starts are fast and work offline.
+# ─────────────────────────────────────────────────────────────────────────────
+services:
+  nopaddle:
+    # Build the Dockerfile in this directory, but with the repo root as context
+    # so it can COPY pyproject.toml + nopaddle/ (the server lives at nopaddle/server/).
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: nopaddle:latest
+    container_name: nopaddle
+    ports:
+      - "8000:8000"
+    environment:
+      # Where downloaded models live (matches the volume mount below).
+      MODEL_CACHE_DIR: /models
+      HF_HOME: /models/hf
+      # All-machine VLM backend — no torch, no paddle, no GPU needed.
+      NOPADDLE_RUNTIME: onnx
+      # Pass a token here (or via an .env file) if you hit gated/private repos.
+      # HF_TOKEN: ${HF_TOKEN:-}
+    volumes:
+      # Persist the model cache so we don't re-download on every restart.
+      - models:/models
+    restart: unless-stopped
+
+volumes:
+  # Named volume for the Hugging Face / nopaddle model cache.
+  models:
+    driver: local

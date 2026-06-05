@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+# Cancel superseded runs on the same ref to save CI minutes.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: py${{ matrix.python-version }} on ubuntu-latest
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      # Core deps + ONNX VLM backend + dev tooling (ruff, pytest, mypy).
+      # NOT [mlx]: there is no Apple Silicon runner here.
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[onnx,dev]"
+
+      - name: Lint (ruff)
+        run: ruff check .
+
+      # Deselect 'slow' tests: those download models or require a VLM runtime.
+      - name: Test (pytest)
+        run: pytest -q -m "not slow"
