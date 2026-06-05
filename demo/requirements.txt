@@ -3,8 +3,5 @@
 # Gradio itself is supplied by the Space runtime via `sdk_version` in the Space
 # README, so it is intentionally NOT pinned here. We only need nopaddle plus the
 # backends the demo can use: [onnx] (default, local) and [api] (optional hosted).
-#
-# Until the first PyPI release, install from GitHub (tracks the default branch).
-# After publishing, pin a released version for reproducible Space builds:
-#   nopaddle[onnx,api]==0.1.0
-nopaddle[onnx,api] @ git+https://github.com/beimichen/nopaddle.git
+# Installs the latest release from PyPI; pin (e.g. ==0.1.0) for reproducibility.
+nopaddle[onnx,api]
