@@ -1,0 +1,87 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nopaddle"
+version = "0.1.0"
+description = "PaddleOCR-grade document parsing, minus PaddlePaddle, minus PyTorch."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Bei Mi Chen" }]
+keywords = [
+    "ocr", "pdf", "document-parsing", "document-ai", "layout-analysis",
+    "onnx", "paddleocr", "vlm", "table-recognition", "formula-recognition",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Image Recognition",
+    "Topic :: Text Processing",
+]
+
+# Core deps: layout detection (ONNX) + born-digital text-layer fast path.
+# Deliberately torch-free and paddle-free.
+dependencies = [
+    "PyMuPDF>=1.24",
+    "pillow>=10.0",
+    "numpy>=1.26",
+    "opencv-python-headless>=4.9",
+    "onnxruntime>=1.17",
+    "huggingface_hub>=0.23",
+]
+
+[project.optional-dependencies]
+# All-machine VLM backend. Reuses onnx-community/PaddleOCR-VL-1.5-ONNX (verified
+# KV-cache decoder) on raw onnxruntime (in core deps) with a host-side decode
+# loop + a numpy/PIL re-implementation of the SigLIP preprocessor — so the VLM
+# path stays torch-free AND transformers-free. Only the tokenizer is reused.
+# See docs/onnx_port.md.
+onnx = ["tokenizers>=0.20"]
+# Optional hosted commercial-VLM fallback (OpenAI + Gemini via one OpenAI-compatible client).
+api = ["openai>=1.40"]
+# FastAPI service.
+serve = ["fastapi>=0.110", "uvicorn[standard]>=0.29", "python-multipart>=0.0.9"]
+# Dev tooling.
+dev = ["pytest>=8.0", "ruff>=0.5", "mypy>=1.10"]
+
+[project.scripts]
+nopaddle = "nopaddle.__main__:main"
+nopaddle-serve = "nopaddle.server.main:run"
+
+[project.urls]
+Homepage = "https://github.com/beimichen/nopaddle"
+Repository = "https://github.com/beimichen/nopaddle"
+Issues = "https://github.com/beimichen/nopaddle/issues"
+
+[tool.setuptools.packages.find]
+include = ["nopaddle*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "slow: tests that download models or require a VLM runtime (deselect with -m 'not slow')",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+# Ported modules keep dense, intentional comments and a few long lines.
+ignore = ["E501"]
+
+[tool.ruff.lint.flake8-bugbear]
+# FastAPI's parameter markers (File/Query/Depends/...) are designed to be
+# called in argument defaults — not a real B008 mutable-default hazard.
+extend-immutable-calls = [
+    "fastapi.File", "fastapi.Query", "fastapi.Depends",
+    "fastapi.Path", "fastapi.Body", "fastapi.Form",
+]
